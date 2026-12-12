@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>lose — hardware spoofer for RobRun</title>
+<meta name="description" content="lose rewrites every hardware identifier RobRun reads. Disk serials, SMBIOS, MAC, volume IDs, registry traces. One click, under a minute." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0a12'/%3E%3Ctext x='50%25' y='50%25' dx='-2' text-anchor='middle' dominant-baseline='central' font-family='Arial Black,Arial' font-weight='900' font-size='42' fill='%237c5cff'%3El%3C/text%3E%3Ccircle cx='46' cy='44' r='4' fill='%23c8ff4d'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<div class="grain" aria-hidden="true"></div>
+<div class="scanlines" aria-hidden="true"></div>
+<div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<!-- ══════════ NAV ══════════ -->
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="lose home">
+    <span class="brand-mark">l</span>ose<span class="brand-dot">.</span>
+  </a>
+
+  <nav class="nav-links" id="navLinks">
+    <a href="#features">features</a>
+    <a href="#showcase">showcase</a>
+    <a href="#how">how it works</a>
+    <a href="#pricing">pricing</a>
+    <a href="#faq">faq</a>
+  </nav>
+
+  <div class="nav-right">
+    <span class="status-pill"><i class="dot"></i> servers online</span>
+    <a class="btn btn-primary btn-sm" href="#pricing">get access</a>
+    <button class="burger" id="burger" aria-label="menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<main>
+
+<!-- ══════════ HERO ══════════ -->
+<section class="hero" id="top">
+  <div class="hero-grid" aria-hidden="true"></div>
+  <div class="hero-glow" aria-hidden="true"></div>
+
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <div class="pill">
+        <span class="pill-dot"></span>
+        undetected · updated <b>6h ago</b> · build 2.4.1
+      </div>
+
+      <h1>
+        <span class="glitch" data-text="lose the">lose the</span><br />
+        hardware fingerprint.
+      </h1>
+
+      <p class="sub">
+        <b>lose</b> rewrites every identifier <em>RobRun</em> reads to flag your machine —
+        disk serials, SMBIOS UUIDs, MAC addresses, volume IDs, registry traces —
+        in a single click. Rejoin in under a minute.
+      </p>
+
+      <div class="hero-actions">
+        <a class="btn btn-primary btn-lg" href="#pricing">
+          <svg viewBox="0 0 24 24" class="ic"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          download loader
+        </a>
+        <a class="btn btn-ghost btn-lg" href="#showcase">see it run</a>
+      </div>
+
+      <div class="hero-stats">
+        <div class="stat"><span class="num" data-count="41200" data-suffix="+">0</span><span class="lbl">spoofs completed</span></div>
+        <div class="stat"><span class="num" data-count="47" data-suffix="s">0</span><span class="lbl">avg runtime</span></div>
+        <div class="stat"><span class="num" data-count="0" data-suffix="" data-literal="0">0</span><span class="lbl">detections / 30d</span></div>
+        <div class="stat"><span class="num" data-count="100" data-suffix="%">0</span><span class="lbl">external · no drivers</span></div>
+      </div>
+    </div>
+
+    <!-- terminal -->
+    <div class="hero-term" data-reveal>
+      <div class="term">
+        <div class="term-bar">
+          <span class="tdot red"></span><span class="tdot yellow"></span><span class="tdot green"></span>
+          <span class="term-title">lose.exe — spoof session</span>
+          <span class="term-hint">admin</span>
+        </div>
+        <div class="term-body" id="termBody" aria-label="spoof console output"></div>
+      </div>
+      <div class="term-foot">
+        <span><i class="led"></i> session live</span>
+        <span>session id <b id="sessionId">—</b></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll-hint" aria-hidden="true"><span></span>scroll</div>
+</section>
+
+<!-- ══════════ MARQUEE ══════════ -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    <span>disk serials</span><i>◆</i><span>smbios uuid</span><i>◆</i><span>volume id</span><i>◆</i>
+    <span>mac address</span><i>◆</i><span>machine guid</span><i>◆</i><span>product id</span><i>◆</i>
+    <span>trace cleaner</span><i>◆</i><span>arp cache</span><i>◆</i><span>efi vars</span><i>◆</i>
+    <span>disk serials</span><i>◆</i><span>smbios uuid</span><i>◆</i><span>volume id</span><i>◆</i>
+    <span>mac address</span><i>◆</i><span>machine guid</span><i>◆</i><span>product id</span><i>◆</i>
+    <span>trace cleaner</span><i>◆</i><span>arp cache</span><i>◆</i><span>efi vars</span><i>◆</i>
+  </div>
+</div>
+
+<!-- ══════════ FEATURES ══════════ -->
+<section class="section" id="features">
+  <div class="section-head">
+    <span class="kicker">01 — modules</span>
+    <h2>everything it reads.<br /><span class="grad">gone.</span></h2>
+    <p class="section-sub">RobRun's guard fingerprints your machine through a fixed set of surfaces. lose covers all of them — and only them, so nothing unrelated on your system gets touched.</p>
+  </div>
+
+  <div class="grid grid-3">
+    <article class="card" data-reveal>
+      <div class="card-ico">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16v12H4z"/><path d="M8 10h8M8 14h5"/></svg>
+      </div>
+      <h3>Disk &amp; volume serials</h3>
+      <p>Every physical and logical drive identifier rewritten at the API boundary — SMART serials, volume IDs, partition GUIDs, all of them.</p>
+      <span class="tag">6 surfaces</span>
+    </article>
+
+    <article class="card" data-reveal>
+      <div class="card-ico">
+        <svg viewBox="0 0 24 24"><path d="M5 8h14v8H5z"/><path d="M9 8V5h6v3M9 16v3h6v-3"/></svg>
+      </div>
+      <h3>SMBIOS &amp; BIOS UUID</h3>
+      <p>Motherboard serial, baseboard, chassis and system UUID regenerated per run. Nothing survives a comparison against your old profile.</p>
+      <span class="tag">per-run</span>
+    </article>
+
+    <article class="card" data-reveal>
+      <div class="card-ico">
+        <svg viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M4 7h16M4 17h16"/><circle cx="12" cy="12" r="2.5"/></svg>
+      </div>
+      <h3>MAC &amp; NIC fingerprint</h3>
+      <p>Physical adapters, virtual adapters, tunneling pseudo-interfaces. Rotates the whole set, not just the one the game happens to read.</p>
+      <span class="tag">all adapters</span>
+    </article>
+
+    <article class="card" data-reveal>
+      <div class="card-ico">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16v13H4z"/><path d="M8 7V4h8v3M9 12h6M9 16h4"/></svg>
+      </div>
+      <h3>Registry trace cleaner</h3>
+      <p>MachineGuid, MountedDevices, hardware profile keys, install fingerprints — flushed and rebuilt so the old profile leaves no shadow.</p>
+      <span class="tag">deep clean</span>
+    </article>
+
+    <article class="card" data-reveal>
+      <div class="card-ico">
+        <svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="m9 12 2 2 4-4"/></svg>
+      </div>
+      <h3>External by design</h3>
+      <p>No kernel driver, no manual mapping, no callback hooks. Everything happens in userspace at the call boundary — nothing to detect, nothing to unload.</p>
+      <span class="tag">usermode only</span>
+    </article>
+
+    <article class="card" data-reveal>
+      <div class="card-ico">
+        <svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 8-8"/><path d="M4 4v5h5"/></svg>
+      </div>
+      <h3>One-click restore</h3>
+      <p>A full snapshot is taken before every spoof. Something acting up? Roll back to your original identifiers in the same window.</p>
+      <span class="tag">reversible</span>
+    </article>
+  </div>
+</section>
+
+<!-- ══════════ SHOWCASE ══════════ -->
+<section class="section" id="showcase">
+  <div class="section-head">
+    <span class="kicker">02 — the loader</span>
+    <h2>one window.<br /><span class="grad">one button.</span></h2>
+    <p class="section-sub">No config files, no command line, no fifteen-step tutorial. Open, authenticate, press spoof.</p>
+  </div>
+
+  <div class="app" data-reveal>
+    <div class="app-bar">
+      <span class="tdot red"></span><span class="tdot yellow"></span><span class="tdot green"></span>
+      <span class="app-title">lose // v2.4.1</span>
+      <span class="app-badge">LIFETIME</span>
+    </div>
+
+    <div class="app-body">
+      <aside class="app-side">
+        <div class="side-item active">hardware</div>
+        <div class="side-item">traces</div>
+        <div class="side-item">network</div>
+        <div class="side-item">restore</div>
+        <div class="side-item">settings</div>
+        <div class="side-user">
+          <div class="avatar">L</div>
+          <div>
+            <b>operator</b>
+            <small>expires never</small>
+          </div>
+        </div>
+      </aside>
+
+      <div class="app-main">
+        <div class="app-main-head">
+          <h4>hardware profile</h4>
+          <span class="app-state"><i class="led"></i> original</span>
+        </div>
+
+        <div class="rows" id="spoofRows">
+          <div class="row">
+            <span class="row-k">disk serial</span>
+            <span class="row-v old">WD-4C8A9E1F</span>
+            <span class="row-arrow">→</span>
+            <span class="row-v new" data-new="7B21-D0EA">7B21-D0EA</span>
+          </div>
+          <div class="row">
+            <span class="row-k">volume id</span>
+            <span class="row-v old">9F3C-11AE</span>
+            <span class="row-arrow">→</span>
+            <span class="row-v new" data-new="A0D4-77C2">A0D4-77C2</span>
+          </div>
+          <div class="row">
+            <span class="row-k">smbios uuid</span>
+            <span class="row-v old">4C4F-5345-9E1A</span>
+            <span class="row-arrow">→</span>
+            <span class="row-v new" data-new="B7E1-A2C9-44D0">B7E1-A2C9-44D0</span>
+          </div>
+          <div class="row">
+            <span class="row-k">mac address</span>
+            <span class="row-v old">3C:7A:8F:21:0B</span>
+            <span class="row-arrow">→</span>
+            <span class="row-v new" data-new="02:9E:41:C7:8D">02:9E:41:C7:8D</span>
+          </div>
+          <div class="row">
+            <span class="row-k">machine guid</span>
+            <span class="row-v old">c9a1f0b2-…</span>
+            <span class="row-arrow">→</span>
+            <span class="row-v new" data-new="8e77c304-…">8e77c304-…</span>
+          </div>
+        </div>
+
+        <div class="app-actions">
+          <button class="spoof-btn" id="spoofBtn">
+            <span class="spoof-ring" aria-hidden="true"></span>
+            <span class="spoof-label">spoof hardware</span>
+          </button>
+          <span class="app-note">snapshot taken automatically before every run</span>
+        </div>
+      </div>
+
+      <aside class="app-toggles">
+        <div class="toggle-row"><span>disk</span><i class="sw on"></i></div>
+        <div class="toggle-row"><span>smbios</span><i class="sw on"></i></div>
+        <div class="toggle-row"><span>mac</span><i class="sw on"></i></div>
+        <div class="toggle-row"><span>registry</span><i class="sw on"></i></div>
+        <div class="toggle-row"><span>prefetch</span><i class="sw"></i></div>
+        <div class="toggle-row"><span>arp cache</span><i class="sw on"></i></div>
+      </aside>
+    </div>
+
+    <div class="app-foot">
+      <span><i class="led"></i> guard status: <b>not running</b></span>
+      <span>last spoof: <b>47.3s</b></span>
+      <span>build <b>2.4.1</b></span>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ HOW ══════════ -->
+<section class="section" id="how">
+  <div class="section-head">
+    <span class="kicker">03 — process</span>
+    <h2>three steps.<br /><span class="grad">sixty seconds.</span></h2>
+  </div>
+
+  <div class="steps">
+    <div class="step" data-reveal>
+      <span class="step-n">01</span>
+      <h3>load</h3>
+      <p>Run <b>lose.exe</b> and drop your key in. Authentication takes about two seconds — no email, no phone, no captcha loop.</p>
+    </div>
+    <div class="step" data-reveal>
+      <span class="step-n">02</span>
+      <h3>spoof</h3>
+      <p>Press the button. lose snapshots your current profile, then rewrites every identifier on the panel in one pass.</p>
+    </div>
+    <div class="step" data-reveal>
+      <span class="step-n">03</span>
+      <h3>play</h3>
+      <p>Reboot the network stack when prompted, launch RobRun, and log in. Your machine no longer matches the flag.</p>
+    </div>
+  </div>
+
+  <div class="compat" data-reveal>
+    <div class="compat-left">
+      <span class="kicker">target</span>
+      <h3>RobRun <small>— Steam app 4262460</small></h3>
+      <p>Built against RobRun's current build and its guard. It is <b>not</b> a Roblox tool and does nothing for Roblox.</p>
+    </div>
+    <div class="compat-right">
+      <div class="compat-item"><span>windows</span><b>10 / 11 · x64</b></div>
+      <div class="compat-item"><span>guard</span><b>supported</b></div>
+      <div class="compat-item"><span>last verified</span><b>today</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ PRICING ══════════ -->
+<section class="section" id="pricing">
+  <div class="section-head">
+    <span class="kicker">04 — access</span>
+    <h2>pick a window.</h2>
+    <p class="section-sub">Keys are delivered instantly. Every plan includes all modules, all updates and the restore snapshot.</p>
+  </div>
+
+  <div class="plans">
+    <article class="plan" data-reveal>
+      <span class="plan-name">day pass</span>
+      <div class="plan-price"><sup>$</sup>5</div>
+      <span class="plan-term">24 hours</span>
+      <ul>
+        <li>all modules unlocked</li>
+        <li>unlimited spoofs</li>
+        <li>instant key delivery</li>
+      </ul>
+      <a class="btn btn-ghost btn-block" href="#">get 1 day</a>
+    </article>
+
+    <article class="plan" data-reveal>
+      <span class="plan-name">week</span>
+      <div class="plan-price"><sup>$</sup>12</div>
+      <span class="plan-term">7 days</span>
+      <ul>
+        <li>all modules unlocked</li>
+        <li>unlimited spoofs</li>
+        <li>priority support</li>
+      </ul>
+      <a class="btn btn-ghost btn-block" href="#">get 7 days</a>
+    </article>
+
+    <article class="plan featured" data-reveal>
+      <span class="plan-ribbon">most taken</span>
+      <span class="plan-name">month</span>
+      <div class="plan-price"><sup>$</sup>25</div>
+      <span class="plan-term">31 days</span>
+      <ul>
+        <li>all modules unlocked</li>
+        <li>unlimited spoofs</li>
+        <li>priority support</li>
+        <li>pre-patch builds</li>
+      </ul>
+      <a class="btn btn-primary btn-block" href="#">get 31 days</a>
+    </article>
+
+    <article class="plan" data-reveal>
+      <span class="plan-name">lifetime</span>
+      <div class="plan-price"><sup>$</sup>60</div>
+      <span class="plan-term">no expiry</span>
+      <ul>
+        <li>all modules unlocked</li>
+        <li>unlimited spoofs</li>
+        <li>private support line</li>
+        <li>every future build</li>
+      </ul>
+      <a class="btn btn-ghost btn-block" href="#">get lifetime</a>
+    </article>
+  </div>
+
+  <div class="pay-row">
+    <span>accepted</span>
+    <b>BTC</b><b>LTC</b><b>USDT</b><b>ETH</b><b>SOL</b>
+  </div>
+</section>
+
+<!-- ══════════ FAQ ══════════ -->
+<section class="section" id="faq">
+  <div class="section-head">
+    <span class="kicker">05 — questions</span>
+    <h2>the short answers.</h2>
+  </div>
+
+  <div class="faq" id="faqList">
+    <details class="qa" open>
+      <summary>Is this for Roblox?</summary>
+      <p>No. <b>lose</b> targets <b>RobRun</b> only — the Steam title at app id 4262460. It does not touch Roblox, and a Roblox ban is unaffected by it.</p>
+    </details>
+    <details class="qa">
+      <summary>How does it actually work?</summary>
+      <p>lose runs entirely in userspace and rewrites the identifiers the game's guard reads — disk and volume serials, SMBIOS and BIOS UUIDs, MAC addresses, and the registry keys that tie them together. No kernel driver is loaded, so there's no driver image left behind to flag.</p>
+    </details>
+    <details class="qa">
+      <summary>Will it get my account banned?</summary>
+      <p>lose removes the hardware flag that ties your machine to a previous ban. It does not hide cheating behaviour — if you cheat after spoofing, you get caught on behaviour, same as anyone. Spoof, then play clean.</p>
+    </details>
+    <details class="qa">
+      <summary>What happens if something breaks?</summary>
+      <p>A full snapshot is written before every run. The restore tab puts back your original disk serials, UUIDs and MAC addresses in one click. Nothing is permanent.</p>
+    </details>
+    <details class="qa">
+      <summary>Do I need to reinstall the game?</summary>
+      <p>No. Spoofing happens below the game — your install, saves and settings stay exactly where they are.</p>
+    </details>
+    <details class="qa">
+      <summary>How fast are updates after a game patch?</summary>
+      <p>Builds are verified against the current guard every day. When the guard changes, the loader picks up a new build automatically — no re-download, no new key.</p>
+    </details>
+    <details class="qa">
+      <summary>Where do I get support?</summary>
+      <p>Support runs out of the Discord in the footer. Day and week plans get the public channel, month and lifetime get the private one.</p>
+    </details>
+  </div>
+</section>
+
+<!-- ══════════ CTA ══════════ -->
+<section class="cta">
+  <div class="cta-inner" data-reveal>
+    <h2>stop matching the flag.</h2>
+    <p>one button. under a minute. your machine, unrecognised.</p>
+    <a class="btn btn-primary btn-lg" href="#pricing">get access</a>
+  </div>
+</section>
+
+</main>
+
+<!-- ══════════ FOOTER ══════════ -->
+<footer class="foot">
+  <div class="foot-top">
+    <div class="foot-brand">
+      <a class="brand" href="#top"><span class="brand-mark">l</span>ose<span class="brand-dot">.</span></a>
+      <p>hardware spoofer for RobRun.<br />built for the machine, not the account.</p>
+    </div>
+    <div class="foot-col">
+      <h5>product</h5>
+      <a href="#features">features</a>
+      <a href="#showcase">showcase</a>
+      <a href="#pricing">pricing</a>
+      <a href="#faq">faq</a>
+    </div>
+    <div class="foot-col">
+      <h5>community</h5>
+      <a href="#">discord</a>
+      <a href="#">status</a>
+      <a href="#">changelog</a>
+      <a href="#">reseller</a>
+    </div>
+    <div class="foot-col">
+      <h5>legal</h5>
+      <a href="#">terms</a>
+      <a href="#">refunds</a>
+      <a href="#">privacy</a>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <span>© 2026 lose. all rights reserved.</span>
+    <span class="foot-disc">not affiliated with RobRun, its developers, or Valve Corporation.</span>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>
